@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Konsultasi online</title><link rel="stylesheet" href="style.css">
+<style>
+#lama{background:var(--ac2);margin:0 0 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#lama[hidden]{display:none}
+#lama a{color:inherit;font-weight:500}
+#lama button{font-size:13px;padding:4px 12px}
+.pisah{border:0;border-top:1px solid var(--line);margin:28px 0 20px}
+</style></head>
+<body><main>
+<h1>Konsultasi online</h1>
+<p class="muted">Ceritakan kondisimu. Nama dan kontak boleh dikosongkan.</p>
+
+<div id="lama" class="note" hidden>
+  <span>Kamu punya konsultasi sebelumnya. <a id="linkLama" href="#">Lihat tiket saya</a></span>
+  <button type="button" class="ghost" id="lupa">Hapus dari perangkat ini</button>
+</div>
+
+<form id="f">
+  <label>Nama panggilan (opsional)<input name="nama" maxlength="60" placeholder="Boleh nama samaran"></label>
+  <label>Kategori
+    <select name="kategori">
+      <option>Pengguna narkoba</option>
+      <option>Keluarga atau teman pengguna</option>
+      <option>Informasi layanan rehabilitasi</option>
+      <option>Lainnya</option>
+    </select>
+  </label>
+  <label>Pesan<textarea name="pesan" rows="5" required minlength="5" maxlength="2000" placeholder="Tulis pertanyaan atau ceritamu di sini"></textarea></label>
+  <label class="chk"><input type="checkbox" name="setuju" required> Saya setuju data dipakai untuk konsultasi</label>
+  <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <button type="submit">Kirim konsultasi</button>
+  <p id="err" class="err" role="alert"></p>
+</form>
+
+<hr class="pisah">
+<form id="cek">
+  <label>Sudah pernah konsultasi? Masukkan kode akses tiket
+    <input id="kodeCek" autocomplete="off" placeholder="contoh: dc62-824c-7786-445a">
+  </label>
+  <button type="submit" class="ghost">Cek tiket</button>
+  <p id="errCek" class="err" role="alert"></p>
+</form>
+
+<p class="note">Butuh bantuan segera? Hubungi Halo BNN 184.</p>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const f = $('#f'), err = $('#err');
+const KODE_RE = /^[a-f0-9]{16}$/;
+
+// tiket terakhir di perangkat ini (hanya ditampilkan kalau tiketnya masih ada)
+(async () => {
+  try {
+    const lama = localStorage.getItem('tiketTerakhir') || '';
+    if (!KODE_RE.test(lama)) return;
+    const r = await fetch('api.php?r=tiket&id=' + lama);
+    if (!r.ok) { localStorage.removeItem('tiketTerakhir'); return; }
+    $('#linkLama').href = 'tiket.html?id=' + lama;
+    $('#lama').hidden = false;
+  } catch {}
+})();
+$('#lupa').onclick = () => {
+  try { localStorage.removeItem('tiketTerakhir'); } catch {}
+  $('#lama').hidden = true;
+};
+
+f.onsubmit = async (e) => {
+  e.preventDefault(); err.textContent = '';
+  const d = Object.fromEntries(new FormData(f)); d.setuju = f.setuju.checked;
+  try {
+    const r = await fetch('api.php?r=konsultasi', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { err.textContent = j.error || 'Gagal mengirim. Coba lagi.'; return; }
+    try { localStorage.setItem('tiketTerakhir', j.id); } catch {}
+    location.href = 'tiket.html?id=' + j.id;
+  } catch { err.textContent = 'Tidak bisa terhubung. Periksa koneksi internetmu.'; }
+};
+
+$('#cek').onsubmit = (e) => {
+  e.preventDefault();
+  const kode = $('#kodeCek').value.toLowerCase().replace(/[\s-]/g, '');
+  if (!KODE_RE.test(kode)) {
+    $('#errCek').textContent = 'Kode akses terdiri dari 16 huruf dan angka. Periksa lagi, lalu coba kembali.';
+    return;
+  }
+  location.href = 'tiket.html?id=' + kode;
+};
+</script></body></html>

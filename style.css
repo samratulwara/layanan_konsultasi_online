@@ -1,0 +1,26 @@
+:root{--bg:#f5f6f3;--card:#fff;--ink:#1c2a29;--mute:#5f6e6c;--line:#d8dedb;--ac:#0f5e5a;--ac2:#e3f0ee;--warn:#fff3d6;--err:#a32d2d}
+@media(prefers-color-scheme:dark){:root{--bg:#141b1a;--card:#1c2625;--ink:#e8efee;--mute:#9fb0ad;--line:#33423f;--ac:#5dcaa5;--ac2:#1f3a36;--warn:#3a3016;--err:#f09595}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:640px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:24px;margin:0 0 4px}
+.muted{color:var(--mute);margin:0 0 20px}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:14px}
+input,select,textarea{display:block;width:100%;margin-top:4px;padding:10px 12px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.chk{display:flex;gap:8px;align-items:center}.chk input{width:auto;margin:0}
+.hp{position:absolute;left:-9999px}
+button{font:inherit;padding:10px 18px;border:0;border-radius:8px;background:var(--ac);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.err{color:var(--err);min-height:1.5em;margin:8px 0 0}
+.note{margin-top:20px;padding:10px 14px;border-radius:8px;background:var(--warn);font-size:14px}
+.bub{max-width:82%;padding:10px 14px;border-radius:12px;margin:0 0 10px;white-space:pre-wrap;word-break:break-word}
+.bub.klien{background:var(--card);border:1px solid var(--line)}
+.bub.petugas{background:var(--ac2);margin-left:auto}
+.badge{font-size:13px;padding:2px 10px;border-radius:6px;background:var(--ac2)}
+.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.send{display:flex;gap:8px;margin-top:12px}.send input{margin:0;flex:1}
+.adm{display:grid;grid-template-columns:260px 1fr;gap:16px;max-width:960px}
+.item{padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);margin-bottom:8px;cursor:pointer;font-size:14px}
+.item.on{border-color:var(--ac)}.item small{color:var(--mute);display:block}
+@media(max-width:700px){.adm{grid-template-columns:1fr}}

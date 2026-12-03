@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tiket konsultasi</title><link rel="stylesheet" href="style.css">
+<style>
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+.tools button{font-size:14px;padding:8px 14px}
+.kecil{font-size:14px;margin:0 0 16px}
+.kode-akses{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px;font-size:14px}
+.kode-akses b{letter-spacing:.04em}
+.kode-akses button{font-size:13px;padding:4px 12px}
+#toast{position:sticky;top:8px;z-index:5;display:none;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin-bottom:14px;border-radius:10px;background:var(--ac);color:var(--bg);font-weight:500}
+#toast.on{display:flex}
+#toast button{background:transparent;color:inherit;border:1px solid currentColor;padding:4px 12px}
+</style></head>
+<body><main>
+<div class="head"><h1>Tiket <span id="kode">-</span></h1><span class="badge" id="status">Memuat</span></div>
+<p class="muted">Simpan link halaman ini atau kode akses di bawah. Balasan petugas akan muncul di sini dan diperbarui otomatis.</p>
+<p class="kode-akses">Kode akses: <b id="akses">-</b> <button type="button" class="ghost" id="salinKode">Salin kode</button></p>
+<div id="toast" role="status" aria-live="polite"><span>Petugas sudah membalas konsultasimu.</span><button id="tutup" type="button">Tutup</button></div>
+<div class="tools">
+  <button type="button" class="ghost" id="salin">Salin link tiket</button>
+  <button type="button" class="ghost" id="notif" aria-pressed="false">Aktifkan pemberitahuan</button>
+</div>
+<p class="muted kecil" id="info">Biarkan halaman ini terbuka agar pemberitahuan masuk.</p>
+<div id="thread"></div>
+<p class="note">Butuh bantuan segera? Hubungi Halo BNN 184.</p>
+</main>
+<script>
+const id = new URLSearchParams(location.search).get('id') || '';
+const $ = (s) => document.querySelector(s);
+const label = { baru: 'Menunggu balasan', dibalas: 'Sudah dibalas', selesai: 'Selesai' };
+const judul = document.title;
+
+// kode akses = id tiket, ditulis per 4 karakter agar mudah dibaca
+const akses = (id.replace(/[^a-f0-9]/g, '').match(/.{1,4}/g) || ['-']).join('-');
+$('#akses').textContent = akses;
+$('#salinKode').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(akses);
+    $('#salinKode').textContent = 'Kode tersalin';
+    setTimeout(() => { $('#salinKode').textContent = 'Salin kode'; }, 2000);
+  } catch { prompt('Salin kode ini:', akses); }
+};
+
+const baca = () => { try { return localStorage.getItem('notifAktif') === '1'; } catch { return false; } };
+const simpan = (v) => { try { localStorage.setItem('notifAktif', v); } catch {} };
+let aktif = baca();
+let terakhir = null; // jumlah balasan petugas yang sudah diketahui
+
+// ---- bunyi ----
+let audioCtx = null;
+function siapkanAudio() {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  } catch {}
+}
+function bunyi() {
+  if (!aktif) return;
+  try {
+    siapkanAudio();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = audioCtx.currentTime;
+    o.type = 'sine'; o.frequency.value = 880;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.25, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t + 0.6);
+  } catch {}
+}
+document.addEventListener('click', () => { if (aktif) siapkanAudio(); }, { once: true });
+
+// ---- judul tab berkedip ----
+let kedip = null;
+function mulaiKedip() {
+  if (kedip) return;
+  let on = false;
+  kedip = setInterval(() => { document.title = on ? judul : 'Balasan baru!'; on = !on; }, 1000);
+}
+function stopKedip() {
+  if (kedip) { clearInterval(kedip); kedip = null; }
+  document.title = judul;
+}
+window.addEventListener('focus', stopKedip);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) stopKedip(); });
+
+// ---- pemberitahuan ----
+function beriTahu() {
+  $('#toast').classList.add('on');
+  if (document.hidden || !document.hasFocus()) mulaiKedip();
+  bunyi();
+  if (aktif && 'Notification' in window && Notification.permission === 'granted') {
+    try {
+      const n = new Notification('Konsultasi dibalas', { body: 'Petugas sudah membalas tiket ' + $('#kode').textContent + '. Klik untuk membaca.' });
+      n.onclick = () => { window.focus(); n.close(); };
+    } catch {}
+  }
+}
+
+function perbaruiTombol() {
+  $('#notif').textContent = aktif ? 'Pemberitahuan aktif' : 'Aktifkan pemberitahuan';
+  $('#notif').setAttribute('aria-pressed', String(aktif));
+}
+$('#notif').onclick = async () => {
+  if (aktif) { aktif = false; simpan('0'); perbaruiTombol(); return; }
+  aktif = true; simpan('1'); siapkanAudio();
+  if ('Notification' in window && Notification.permission === 'default') {
+    try { await Notification.requestPermission(); } catch {}
+  }
+  perbaruiTombol(); bunyi();
+  if (!('Notification' in window) || Notification.permission !== 'granted') {
+    $('#info').textContent = 'Pemberitahuan layar tidak diizinkan browser. Kamu tetap mendapat bunyi dan tanda di halaman ini selama halaman terbuka.';
+  } else {
+    $('#info').textContent = 'Aktif. Biarkan halaman ini terbuka, kamu akan diberi tahu saat petugas membalas.';
+  }
+};
+$('#tutup').onclick = () => $('#toast').classList.remove('on');
+$('#salin').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(location.href);
+    $('#salin').textContent = 'Link tersalin';
+    setTimeout(() => { $('#salin').textContent = 'Salin link tiket'; }, 2000);
+  } catch { prompt('Salin link ini:', location.href); }
+};
+
+// ---- muat tiket ----
+async function load() {
+  try {
+    const r = await fetch('api.php?r=tiket&id=' + encodeURIComponent(id));
+    if (!r.ok) {
+      const p = document.createElement('p');
+      p.textContent = 'Tiket tidak ditemukan. Periksa link atau kode aksesmu.';
+      const a = document.createElement('a');
+      a.href = 'index.html'; a.textContent = 'Kembali ke halaman depan';
+      $('#thread').replaceChildren(p, a);
+      $('#status').textContent = 'Tidak ditemukan';
+      try { if (localStorage.getItem('tiketTerakhir') === id) localStorage.removeItem('tiketTerakhir'); } catch {}
+      return;
+    }
+    const t = await r.json();
+    try { localStorage.setItem('tiketTerakhir', id); } catch {}
+    $('#kode').textContent = '#' + t.kode;
+    $('#status').textContent = label[t.status] || t.status;
+    $('#thread').replaceChildren(...t.messages.map((m) => {
+      const d = document.createElement('div'); d.className = 'bub ' + m.dari; d.textContent = m.teks; return d;
+    }));
+    const petugas = t.messages.filter((m) => m.dari === 'petugas').length;
+    if (terakhir !== null && petugas > terakhir) beriTahu();
+    terakhir = petugas;
+  } catch {}
+}
+perbaruiTombol();
+load(); setInterval(load, 10000);
+</script></body></html>
