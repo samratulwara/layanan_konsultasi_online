@@ -1,26 +1,312 @@
-:root{--bg:#f5f6f3;--card:#fff;--ink:#1c2a29;--mute:#5f6e6c;--line:#d8dedb;--ac:#0f5e5a;--ac2:#e3f0ee;--warn:#fff3d6;--err:#a32d2d}
-@media(prefers-color-scheme:dark){:root{--bg:#141b1a;--card:#1c2625;--ink:#e8efee;--mute:#9fb0ad;--line:#33423f;--ac:#5dcaa5;--ac2:#1f3a36;--warn:#3a3016;--err:#f09595}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:640px;margin:0 auto;padding:24px 16px 48px}
-h1{font-size:24px;margin:0 0 4px}
-.muted{color:var(--mute);margin:0 0 20px}
-label{display:block;font-size:14px;color:var(--mute);margin-bottom:14px}
-input,select,textarea{display:block;width:100%;margin-top:4px;padding:10px 12px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px}
-input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
-.chk{display:flex;gap:8px;align-items:center}.chk input{width:auto;margin:0}
-.hp{position:absolute;left:-9999px}
-button{font:inherit;padding:10px 18px;border:0;border-radius:8px;background:var(--ac);color:var(--bg);cursor:pointer}
-button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
-.err{color:var(--err);min-height:1.5em;margin:8px 0 0}
-.note{margin-top:20px;padding:10px 14px;border-radius:8px;background:var(--warn);font-size:14px}
-.bub{max-width:82%;padding:10px 14px;border-radius:12px;margin:0 0 10px;white-space:pre-wrap;word-break:break-word}
-.bub.klien{background:var(--card);border:1px solid var(--line)}
-.bub.petugas{background:var(--ac2);margin-left:auto}
-.badge{font-size:13px;padding:2px 10px;border-radius:6px;background:var(--ac2)}
-.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
-.send{display:flex;gap:8px;margin-top:12px}.send input{margin:0;flex:1}
-.adm{display:grid;grid-template-columns:260px 1fr;gap:16px;max-width:960px}
-.item{padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);margin-bottom:8px;cursor:pointer;font-size:14px}
-.item.on{border-color:var(--ac)}.item small{color:var(--mute);display:block}
-@media(max-width:700px){.adm{grid-template-columns:1fr}}
+/* =====================================================================
+   style.css : tampilan untuk semua halaman
+   (index.html, tiket.html, admin.php)
+   ===================================================================== */
+
+
+/* ===== 1. WARNA (mode terang) =====
+   Warna disimpan sebagai "variabel" supaya cukup diubah di sini
+   dan semua halaman ikut berubah. Dipakai dengan var(--nama). */
+:root {
+  --bg: #f5f6f3;                      /* warna latar halaman */
+  --card: rgba(255, 255, 255, 0.92);  /* latar kolom isian dan gelembung klien */
+  --ink: #1c2a29;                     /* warna tulisan utama */
+  --mute: #4f5e5c;                    /* warna tulisan sekunder (lebih pudar) */
+  --line: #d8dedb;                    /* warna garis tepi */
+  --ac: #63a0fd;                      /* warna aksen: tombol, fokus, kotak hijau pemberitahuan */
+  --ac2: #e3f0ee;                     /* warna aksen lembut: lencana, gelembung petugas */
+  --warn: #fff3d6;                    /* warna kotak catatan (kuning lembut) */
+  --err: #a32d2d;                     /* warna tulisan error (merah) */
+}
+
+
+/* ===== 2. WARNA (mode gelap) =====
+   Dipakai otomatis kalau HP atau komputer pengguna diatur ke mode gelap. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0a0a0a;
+    --card: rgba(28, 38, 37, 0.9);
+    --ink: #e8efee;
+    --mute: #9fb0ad;
+    --line: #63a0fd;                  /* di mode gelap garis tepi memakai biru aksen */
+    --ac: #63a0fd;
+    --ac2: #2b4c7e;
+    --warn: #3a3016;
+    --err: #f09595;
+  }
+}
+
+
+/* ===== 3. PENGATURAN DASAR ===== */
+
+/* Lebar elemen sudah termasuk padding dan garis tepi,
+   supaya kolom isian tidak melebihi kotaknya */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+/* Latar, warna tulisan, dan jenis huruf seluruh halaman */
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+
+/* ===== 4. KOTAK UTAMA (<main>) ===== */
+
+/* Kotak form utama dengan foto bg.PNG + lapisan putih tipis agar tulisan tetap jelas */
+main {
+  max-width: 640px;                   /* lebar maksimal kotak */
+  margin: 24px auto;                  /* auto = kotak berada di tengah layar */
+  padding: 24px 20px 48px;
+  border-radius: 16px;                /* sudut membulat */
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);   /* bayangan halus */
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.72)),  /* lapisan putih tipis */
+    url("bg.PNG") center / cover no-repeat;                                 /* foto latar */
+}
+
+
+/* ===== 5. JUDUL DAN LOGO ===== */
+
+/* Tata letak judul + logo di sebelah kanan */
+.judul-wrap {
+  display: flex;
+  align-items: center;                /* sejajar di tengah secara vertikal */
+  justify-content: space-between;     /* judul di kiri, logo di kanan */
+  gap: 12px;
+}
+
+.judul-wrap h1 {
+  margin: 0;
+}
+
+/* Ukuran logo; object-fit: contain menjaga logo tidak gepeng */
+.logo-judul {
+  width: 110px;
+  height: 110px;
+  object-fit: contain;
+  border-radius: 8px;
+  flex-shrink: 0;                     /* logo tidak ikut mengecil saat judul panjang */
+}
+
+h1 {
+  font-size: 24px;
+  margin: 0 0 4px;
+}
+
+/* Teks sekunder (kalimat petunjuk di bawah judul) */
+.muted {
+  color: var(--mute);
+  margin: 0 0 20px;
+}
+
+
+/* ===== 6. FORM DAN KOLOM ISIAN ===== */
+
+/* Tulisan label di atas setiap kolom isian */
+label {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  margin-bottom: 14px;
+}
+
+/* Kolom isian, pilihan kategori, dan kotak teks panjang */
+input,
+select,
+textarea {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 10px 12px;
+  font: inherit;                      /* memakai jenis huruf yang sama dengan halaman */
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+/* Bingkai tebal saat kolom atau tombol dipilih (membantu pengguna keyboard) */
+input:focus,
+select:focus,
+textarea:focus,
+button:focus-visible {
+  outline: 2px solid var(--ac);
+  outline-offset: 1px;
+}
+
+/* Baris kotak centang "Saya setuju ..." */
+.chk {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.chk input {
+  width: auto;                        /* kotak centang tidak melebar penuh */
+  margin: 0;
+}
+
+/* Kolom jebakan robot spam: dipindahkan jauh keluar layar, tidak terlihat manusia */
+.hp {
+  position: absolute;
+  left: -9999px;
+}
+
+
+/* ===== 7. TOMBOL ===== */
+
+/* Tombol utama (Kirim konsultasi, Balas, dll.) */
+button {
+  font: inherit;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--ac);
+  color: #fff;
+  cursor: pointer;                    /* kursor berubah jadi tangan */
+}
+
+/* Tombol sekunder (Cek tiket, Salin kode, Tandai selesai, dll.) */
+button.ghost {
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+
+/* ===== 8. PESAN DAN CATATAN ===== */
+
+/* Tulisan error berwarna merah. min-height menjaga tata letak
+   tidak melompat saat pesan error muncul atau hilang */
+.err {
+  color: var(--err);
+  min-height: 1.5em;
+  margin: 8px 0 0;
+}
+
+/* Kotak catatan kuning di bawah halaman */
+.note {
+  margin-top: 20px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--warn);
+  font-size: 14px;
+}
+
+
+/* ===== 9. PERCAKAPAN (halaman tiket dan panel petugas) ===== */
+
+/* Bentuk dasar gelembung pesan.
+   pre-wrap menjaga baris baru yang diketik; break-word memotong kata yang terlalu panjang */
+.bub {
+  max-width: 82%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  margin: 0 0 10px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Pesan klien: rata kiri, latar putih tipis */
+.bub.klien {
+  background: var(--card);
+  border: 1px solid var(--line);
+  margin-right: auto;
+}
+
+/* Pesan petugas: rata kanan, latar aksen lembut */
+.bub.petugas {
+  background: var(--ac2);
+  margin-left: auto;
+}
+
+/* Lencana status ("Menunggu balasan", "Sudah dibalas", "Selesai") */
+.badge {
+  font-size: 13px;
+  padding: 2px 10px;
+  border-radius: 6px;
+  background: var(--ac2);
+}
+
+/* Baris atas halaman tiket: judul di kiri, lencana status di kanan */
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+/* Baris kolom balasan + tombol Kirim/Balas */
+.send {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.send input {
+  margin: 0;
+  flex: 1;                            /* kolom mengisi sisa lebar di samping tombol */
+}
+
+
+/* ===== 10. PANEL PETUGAS (admin.php) ===== */
+
+/* Dua kolom: daftar konsultasi (260px) di kiri, detail percakapan di kanan */
+.adm {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 16px;
+  max-width: 960px;
+}
+
+/* Satu kartu konsultasi di daftar kiri */
+.item {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  margin-bottom: 8px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+/* Kartu yang sedang dibuka diberi garis tepi warna aksen */
+.item.on {
+  border-color: var(--ac);
+}
+
+/* Baris keterangan kecil di dalam kartu (kategori, waktu, cuplikan) */
+.item small {
+  color: var(--mute);
+  display: block;
+}
+
+
+/* ===== 11. TAMPILAN HP ===== */
+
+/* Penyesuaian saat dibuka di HP (lebar layar 700px ke bawah) */
+@media (max-width: 700px) {
+  /* Panel petugas jadi satu kolom: daftar di atas, detail di bawah */
+  .adm {
+    grid-template-columns: 1fr;
+  }
+
+  /* Logo diperkecil supaya judul tidak terdesak */
+  .logo-judul {
+    width: 76px;
+    height: 76px;
+  }
+
+  /* Kotak utama hampir selebar layar, dengan sudut lebih bulat */
+  main {
+    margin: 12px;
+    padding: 20px 16px 36px;
+    border-radius: 28px;
+  }
+}

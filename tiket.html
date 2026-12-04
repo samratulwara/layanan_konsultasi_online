@@ -1,60 +1,113 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tiket konsultasi</title><link rel="stylesheet" href="style.css">
+<!-- Judul tab browser. Nilainya disimpan di variabel "judul" oleh JavaScript untuk efek berkedip -->
+<title>Tiket konsultasi</title>
+<!-- Memanggil file tampilan utama (warna, huruf, gelembung chat) -->
+<link rel="stylesheet" href="style.css">
 <style>
+/* ===== Tampilan tambahan khusus halaman tiket ===== */
+
+/* Baris tombol aksi klien */
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}
 .tools button{font-size:14px;padding:8px 14px}
+
+/* Teks petunjuk kecil di bawah tombol */
 .kecil{font-size:14px;margin:0 0 16px}
-.kode-akses{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px;font-size:14px}
-.kode-akses b{letter-spacing:.04em}
-.kode-akses button{font-size:13px;padding:4px 12px}
+
+/* Kotak hijau pemberitahuan "Petugas sudah membalas".
+   Awalnya tersembunyi (display:none), tampil saat diberi kelas "on".
+   position:sticky membuatnya menempel di atas saat halaman digulir. */
 #toast{position:sticky;top:8px;z-index:5;display:none;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin-bottom:14px;border-radius:10px;background:var(--ac);color:var(--bg);font-weight:500}
 #toast.on{display:flex}
 #toast button{background:transparent;color:inherit;border:1px solid currentColor;padding:4px 12px}
+
+/* Memastikan form balasan benar-benar hilang saat atribut "hidden" dipasang.
+   Tanpa baris ini form tetap terlihat, karena .send memakai display:flex */
+#formBalas[hidden]{display:none}
 </style></head>
 <body><main>
+
+<!-- Judul tiket dan lencana status. Isinya diisi otomatis oleh fungsi load() -->
 <div class="head"><h1>Tiket <span id="kode">-</span></h1><span class="badge" id="status">Memuat</span></div>
-<p class="muted">Simpan link halaman ini atau kode akses di bawah. Balasan petugas akan muncul di sini dan diperbarui otomatis.</p>
-<p class="kode-akses">Kode akses: <b id="akses">-</b> <button type="button" class="ghost" id="salinKode">Salin kode</button></p>
+<p class="muted">Simpan link halaman ini. Balasan petugas akan muncul di sini dan diperbarui otomatis.</p>
+
+<!-- Kotak hijau pemberitahuan, muncul saat ada balasan baru dari petugas -->
 <div id="toast" role="status" aria-live="polite"><span>Petugas sudah membalas konsultasimu.</span><button id="tutup" type="button">Tutup</button></div>
+
+<!-- Tombol bantuan untuk klien -->
 <div class="tools">
   <button type="button" class="ghost" id="salin">Salin link tiket</button>
   <button type="button" class="ghost" id="notif" aria-pressed="false">Aktifkan pemberitahuan</button>
+  <button type="button" class="ghost" id="baruTiket">Konsultasi baru</button>
+  <button type="button" class="ghost" id="lupaTiket">Hapus dari perangkat ini</button>
 </div>
 <p class="muted kecil" id="info">Biarkan halaman ini terbuka agar pemberitahuan masuk.</p>
+<p class="muted kecil">Memakai perangkat bersama? Tekan "Hapus dari perangkat ini" sebelum menutup halaman, supaya percakapanmu tidak terbuka oleh orang lain.</p>
+
+<!-- Tempat gelembung percakapan. Dikosongkan di sini, diisi oleh load() -->
 <div id="thread"></div>
-<p class="note">Butuh bantuan segera? Hubungi Halo BNN 184.</p>
+
+<!-- Form balasan klien. Awalnya "hidden", ditampilkan atau disembunyikan oleh load()
+     (disembunyikan kalau tiket sudah selesai atau tidak ditemukan) -->
+<form id="formBalas" class="send" hidden>
+  <input type="text" id="inputBalas" name="teks" placeholder="Tulis balasanmu di sini..." required maxlength="2000" autocomplete="off">
+  <button type="submit" id="btnKirim">Kirim</button>
+</form>
+<!-- Tempat pesan error kalau balasan gagal terkirim -->
+<p id="errBalas" class="err" role="alert"></p>
+
+<p class="note">Jangan Ragu!. Kami menjamin kerahasiaan identitas serta perlindungan penuh terhadap pelapor sesuai dengan peraturan perundang-undangan yang berlaku..</p>
 </main>
 <script>
-const id = new URLSearchParams(location.search).get('id') || '';
+// ===================================================================
+// 1. PERSIAPAN AWAL
+// ===================================================================
+
+// Mengambil kode rahasia tiket dari alamat, contoh: tiket.html?id=dc62824c7786445a
+// Dinormalisasi ke huruf kecil 16 karakter hex agar aman meski ada tanda hubung atau spasi.
+const rawId = (new URLSearchParams(location.search).get('id') || '').toLowerCase().replace(/[^a-f0-9]/g, '');
+const id = /^[a-f0-9]{16}$/.test(rawId) ? rawId : '';
+
+// Singkatan untuk mengambil elemen HTML berdasarkan selektornya. Contoh: $('#kode')
 const $ = (s) => document.querySelector(s);
+
+// Kamus: mengubah status internal di server menjadi tulisan yang dibaca klien
 const label = { baru: 'Menunggu balasan', dibalas: 'Sudah dibalas', selesai: 'Selesai' };
+
+// Menyimpan judul tab asli supaya bisa dikembalikan setelah berkedip
 const judul = document.title;
 
-// kode akses = id tiket, ditulis per 4 karakter agar mudah dibaca
-const akses = (id.replace(/[^a-f0-9]/g, '').match(/.{1,4}/g) || ['-']).join('-');
-$('#akses').textContent = akses;
-$('#salinKode').onclick = async () => {
-  try {
-    await navigator.clipboard.writeText(akses);
-    $('#salinKode').textContent = 'Kode tersalin';
-    setTimeout(() => { $('#salinKode').textContent = 'Salin kode'; }, 2000);
-  } catch { prompt('Salin kode ini:', akses); }
-};
+// ===================================================================
+// 2. PENGATURAN PEMBERITAHUAN (diingat di browser)
+// ===================================================================
 
+// baca() dan simpan(): mengingat apakah klien sudah mengaktifkan pemberitahuan,
+// memakai localStorage. Dibungkus try...catch agar halaman tetap jalan walau
+// browser memblokir penyimpanan.
 const baca = () => { try { return localStorage.getItem('notifAktif') === '1'; } catch { return false; } };
 const simpan = (v) => { try { localStorage.setItem('notifAktif', v); } catch {} };
-let aktif = baca();
-let terakhir = null; // jumlah balasan petugas yang sudah diketahui
 
-// ---- bunyi ----
+let aktif = baca();          // true kalau pemberitahuan sedang aktif
+let terakhir = null;         // jumlah balasan petugas yang sudah diketahui (null = belum pernah cek)
+let totalPesan = null;       // jumlah total pesan pada pemuatan sebelumnya
+
+// ===================================================================
+// 3. BUNYI "TING"
+// ===================================================================
+
 let audioCtx = null;
+
+// Menyiapkan mesin suara browser. Browser baru mengizinkan suara setelah
+// pengguna menyentuh halaman, makanya ini dipanggil saat tombol diklik.
 function siapkanAudio() {
   try {
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
   } catch {}
 }
+
+// Membunyikan nada 880 Hz selama kira-kira 0,6 detik (volume naik lalu turun halus).
+// Hanya berbunyi kalau pemberitahuan aktif.
 function bunyi() {
   if (!aktif) return;
   try {
@@ -68,53 +121,81 @@ function bunyi() {
     o.start(t); o.stop(t + 0.6);
   } catch {}
 }
+
+// Satu kali klik di mana saja akan menyiapkan audio, kalau pemberitahuan sudah aktif
 document.addEventListener('click', () => { if (aktif) siapkanAudio(); }, { once: true });
 
-// ---- judul tab berkedip ----
+// ===================================================================
+// 4. JUDUL TAB BERKEDIP
+// ===================================================================
+
 let kedip = null;
+
+// Judul tab bergantian antara judul asli dan "Balasan baru!" tiap 1 detik
 function mulaiKedip() {
   if (kedip) return;
   let on = false;
   kedip = setInterval(() => { document.title = on ? judul : 'Balasan baru!'; on = !on; }, 1000);
 }
+
+// Menghentikan kedipan dan mengembalikan judul asli
 function stopKedip() {
   if (kedip) { clearInterval(kedip); kedip = null; }
   document.title = judul;
 }
+
+// Berhenti berkedip saat klien kembali melihat tab ini
 window.addEventListener('focus', stopKedip);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) stopKedip(); });
 
-// ---- pemberitahuan ----
+// ===================================================================
+// 5. PEMBERITAHUAN SAAT ADA BALASAN BARU
+// ===================================================================
+
 function beriTahu() {
+  // a) Tampilkan kotak hijau di atas halaman
   $('#toast').classList.add('on');
+  // b) Kedipkan judul tab, hanya kalau klien sedang tidak melihat halaman ini
   if (document.hidden || !document.hasFocus()) mulaiKedip();
+  // c) Bunyikan "ting"
   bunyi();
+  // d) Tampilkan notifikasi layar, kalau diaktifkan dan izin sudah diberikan
   if (aktif && 'Notification' in window && Notification.permission === 'granted') {
     try {
       const n = new Notification('Konsultasi dibalas', { body: 'Petugas sudah membalas tiket ' + $('#kode').textContent + '. Klik untuk membaca.' });
-      n.onclick = () => { window.focus(); n.close(); };
+      n.onclick = () => { window.focus(); n.close(); };  // klik notifikasi = kembali ke halaman ini
     } catch {}
   }
 }
 
+// Mengubah tulisan tombol sesuai kondisi aktif atau tidak
 function perbaruiTombol() {
   $('#notif').textContent = aktif ? 'Pemberitahuan aktif' : 'Aktifkan pemberitahuan';
   $('#notif').setAttribute('aria-pressed', String(aktif));
 }
+
+// Tombol "Aktifkan pemberitahuan"
 $('#notif').onclick = async () => {
+  // Kalau sudah aktif, klik berikutnya mematikannya
   if (aktif) { aktif = false; simpan('0'); perbaruiTombol(); return; }
+  // Kalau belum aktif: nyalakan, siapkan suara, lalu minta izin notifikasi browser
   aktif = true; simpan('1'); siapkanAudio();
   if ('Notification' in window && Notification.permission === 'default') {
     try { await Notification.requestPermission(); } catch {}
   }
-  perbaruiTombol(); bunyi();
+  perbaruiTombol(); bunyi();  // bunyi uji sebagai tanda berhasil
+  // Beri tahu klien hasil izinnya
   if (!('Notification' in window) || Notification.permission !== 'granted') {
     $('#info').textContent = 'Pemberitahuan layar tidak diizinkan browser. Kamu tetap mendapat bunyi dan tanda di halaman ini selama halaman terbuka.';
   } else {
     $('#info').textContent = 'Aktif. Biarkan halaman ini terbuka, kamu akan diberi tahu saat petugas membalas.';
   }
 };
+
+// Tombol "Tutup" pada kotak hijau
 $('#tutup').onclick = () => $('#toast').classList.remove('on');
+
+// Tombol "Salin link tiket": menyalin alamat halaman ini
 $('#salin').onclick = async () => {
   try {
     await navigator.clipboard.writeText(location.href);
@@ -123,32 +204,142 @@ $('#salin').onclick = async () => {
   } catch { prompt('Salin link ini:', location.href); }
 };
 
-// ---- muat tiket ----
-async function load() {
+// ===================================================================
+// 6. KLIEN MEMBALAS PESAN
+// ===================================================================
+
+const formBalas = $('#formBalas');
+const inputBalas = $('#inputBalas');
+const btnKirim = $('#btnKirim');
+const errBalas = $('#errBalas');
+
+formBalas.onsubmit = async (e) => {
+  e.preventDefault();            // cegah halaman dimuat ulang saat form dikirim
+  errBalas.textContent = '';     // hapus pesan error lama
+  const teks = inputBalas.value.trim();
+  if (!teks || !id) return;      // abaikan kalau kosong
+
+  // Kunci kolom dan tombol supaya tidak terkirim dua kali
+  inputBalas.disabled = true;
+  btnKirim.disabled = true;
   try {
-    const r = await fetch('api.php?r=tiket&id=' + encodeURIComponent(id));
+    // Kirim pesan ke server (api.php, bagian "pesan") dalam format JSON
+    const r = await fetch('api.php?r=pesan&id=' + encodeURIComponent(id), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ teks })
+    });
+    const j = await r.json().catch(() => ({}));
     if (!r.ok) {
+      // Server menolak: tampilkan alasannya dan buka kunci kolom
+      errBalas.textContent = j.error || 'Gagal mengirim balasan. Coba lagi.';
+      inputBalas.disabled = false;
+      btnKirim.disabled = false;
+      inputBalas.focus();
+      return;
+    }
+    // Berhasil: kosongkan kolom, buka kunci, lalu muat ulang percakapan
+    inputBalas.value = '';
+    inputBalas.disabled = false;
+    btnKirim.disabled = false;
+    inputBalas.focus();
+    await load();
+  } catch {
+    // Koneksi putus
+    errBalas.textContent = 'Tidak bisa terhubung. Periksa koneksi internetmu.';
+    inputBalas.disabled = false;
+    btnKirim.disabled = false;
+  }
+};
+
+// ===================================================================
+// 7. MEMUAT TIKET (fungsi utama)
+// Dijalankan saat halaman dibuka, lalu diulang tiap 10 detik di baris paling bawah
+// ===================================================================
+
+async function load() {
+  if (!id) {
+    formBalas.hidden = true;
+    const p = document.createElement('p');
+    p.textContent = 'Link tiket tidak valid. Periksa kembali link konsultasimu.';
+    const a = document.createElement('a');
+    a.href = 'index.html?baru=1'; a.textContent = 'Kembali ke halaman depan';
+    $('#thread').replaceChildren(p, a);
+    $('#status').textContent = 'Tidak valid';
+    return;
+  }
+
+  try {
+    // Minta data tiket ke server
+    const r = await fetch('api.php?r=tiket&id=' + encodeURIComponent(id), { cache: 'no-store' });
+
+    // Kalau tiket tidak ada: tampilkan pesan, sembunyikan form balasan,
+    // dan hapus ingatan "tiket terakhir" di perangkat ini
+    if (!r.ok) {
+      formBalas.hidden = true;
       const p = document.createElement('p');
-      p.textContent = 'Tiket tidak ditemukan. Periksa link atau kode aksesmu.';
+      p.textContent = 'Tiket tidak ditemukan. Periksa kembali link konsultasimu.';
       const a = document.createElement('a');
-      a.href = 'index.html'; a.textContent = 'Kembali ke halaman depan';
+      a.href = 'index.html?baru=1'; a.textContent = 'Kembali ke halaman depan';
       $('#thread').replaceChildren(p, a);
       $('#status').textContent = 'Tidak ditemukan';
       try { if (localStorage.getItem('tiketTerakhir') === id) localStorage.removeItem('tiketTerakhir'); } catch {}
       return;
     }
+
     const t = await r.json();
+
+    // Ingat tiket ini, untuk dibuka otomatis saat klien kembali ke halaman depan
     try { localStorage.setItem('tiketTerakhir', id); } catch {}
+
+    // Isi kode dan status
     $('#kode').textContent = '#' + t.kode;
     $('#status').textContent = label[t.status] || t.status;
-    $('#thread').replaceChildren(...t.messages.map((m) => {
+
+    // Sembunyikan form balasan kalau tiket sudah selesai
+    formBalas.hidden = (t.status === 'selesai');
+
+    // Tampilkan semua pesan sebagai gelembung. Kelas "klien" atau "petugas"
+    // menentukan posisi dan warna. textContent dipakai (bukan innerHTML)
+    // supaya isi pesan tidak bisa menyisipkan kode berbahaya.
+    const msgs = Array.isArray(t.messages) ? t.messages : [];
+    $('#thread').replaceChildren(...msgs.map((m) => {
       const d = document.createElement('div'); d.className = 'bub ' + m.dari; d.textContent = m.teks; return d;
     }));
-    const petugas = t.messages.filter((m) => m.dari === 'petugas').length;
+
+    // Gulir ke pesan terbaru saat ada pesan baru masuk
+    if (totalPesan !== null && msgs.length > totalPesan && $('#thread').lastElementChild) {
+      $('#thread').lastElementChild.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    totalPesan = msgs.length;
+
+    // Hitung balasan petugas. Kalau bertambah dibanding pengecekan sebelumnya,
+    // beri tahu klien. Pengecekan pertama hanya mencatat jumlah awal,
+    // jadi tidak berbunyi untuk balasan yang sudah ada sebelum halaman dibuka.
+    const petugas = msgs.filter((m) => m.dari === 'petugas').length;
     if (terakhir !== null && petugas > terakhir) beriTahu();
     terakhir = petugas;
-  } catch {}
+  } catch {}  // kalau jaringan putus sesaat, abaikan dan coba lagi 10 detik kemudian
 }
-perbaruiTombol();
-load(); setInterval(load, 10000);
+
+// ===================================================================
+// TOMBOL KONSULTASI BARU DAN HAPUS DARI PERANGKAT
+// ===================================================================
+
+// "Konsultasi baru": ke halaman depan tanpa dialihkan kembali ke tiket ini
+$('#baruTiket').onclick = () => { location.href = 'index.html?baru=1'; };
+
+// "Hapus dari perangkat ini": melupakan tiket di browser ini (penting di komputer bersama),
+// lalu kembali ke halaman depan
+$('#lupaTiket').onclick = () => {
+  try { localStorage.removeItem('tiketTerakhir'); } catch {}
+  location.href = 'index.html?baru=1';
+};
+
+// ===================================================================
+// 8. MULAI
+// ===================================================================
+perbaruiTombol();                // atur tulisan tombol pemberitahuan
+load();                          // muat tiket sekarang juga
+setInterval(load, 10000);        // lalu cek ulang tiap 10 detik (10000 milidetik)
 </script></body></html>

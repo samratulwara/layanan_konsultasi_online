@@ -1,90 +1,207 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Konsultasi online</title><link rel="stylesheet" href="style.css">
+<!-- Judul tab browser -->
+<title>Konsultasi layanan online BNNK Pidie</title>
+<!-- Memanggil file tampilan utama (warna, huruf, bentuk kolom isian) -->
+<link rel="stylesheet" href="style.css">
 <style>
+/* ===== Tampilan tambahan khusus halaman depan ===== */
+
+/* Kotak "Kamu punya konsultasi sebelumnya" (tombol Lihat tiket saya).
+   Tampil rata kiri-kanan, dan turun baris di layar sempit (flex-wrap) */
 #lama{background:var(--ac2);margin:0 0 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+/* Memastikan kotak benar-benar hilang saat atribut "hidden" dipasang */
 #lama[hidden]{display:none}
 #lama a{color:inherit;font-weight:500}
 #lama button{font-size:13px;padding:4px 12px}
-.pisah{border:0;border-top:1px solid var(--line);margin:28px 0 20px}
+
+/* Kotak "Data Penerima Layanan Rehabilitasi".
+   Hanya tampil kalau kategori "Informasi layanan rehabilitasi" dipilih */
+#detailRehab{background:var(--ac2);border:1px solid var(--line);border-radius:8px;padding:12px 14px 4px;margin:-4px 0 14px}
+#detailRehab[hidden]{display:none}
+#detailRehab .rehab-judul{font-size:14px;font-weight:600;margin:0 0 10px;color:var(--ink)}
+
 </style></head>
 <body><main>
-<h1>Konsultasi online</h1>
-<p class="muted">Ceritakan kondisimu. Nama dan kontak boleh dikosongkan.</p>
 
+<!-- Judul halaman + logo. Kelas "judul-wrap" dan "logo-judul" harus didefinisikan di style.css -->
+<div class="judul-wrap">
+  <h1>KONSULTASI LAYANAN ONLINE BNN KABUPATEN PIDIE</h1>
+  <img src="logo.PNG" alt="Logo layanan konsultasi" class="logo-judul">
+</div>
+<p class="muted">Ceritakan kondisimu.</p>
+
+<!-- Kotak "Lihat tiket saya". Tersembunyi sampai JavaScript memastikan
+     di perangkat ini ada tiket lama yang masih tersimpan di server -->
 <div id="lama" class="note" hidden>
   <span>Kamu punya konsultasi sebelumnya. <a id="linkLama" href="#">Lihat tiket saya</a></span>
   <button type="button" class="ghost" id="lupa">Hapus dari perangkat ini</button>
 </div>
 
+<!-- ===== FORM KONSULTASI ===== -->
 <form id="f">
-  <label>Nama panggilan (opsional)<input name="nama" maxlength="60" placeholder="Boleh nama samaran"></label>
+  <!-- Alamat kejadian. Nanti digabung ke awal isi pesan oleh JavaScript -->
+  <label>Alamat Lengkap Kejadian<input name="alamat" maxlength="200" placeholder="Tulis alamat lengkap kejadian"></label>
+
+  <!-- Kategori konsultasi. Pilihan "Informasi layanan rehabilitasi" memunculkan kolom data penerima -->
   <label>Kategori
-    <select name="kategori">
-      <option>Pengguna narkoba</option>
-      <option>Keluarga atau teman pengguna</option>
-      <option>Informasi layanan rehabilitasi</option>
-      <option>Lainnya</option>
+    <select name="kategori" id="kategoriSelect">
+      <option value="Pengguna narkoba">Pengguna narkoba</option>
+      <option value="Keluarga atau teman pengguna">Keluarga atau teman pengguna</option>
+      <option value="Informasi layanan rehabilitasi">Informasi layanan rehabilitasi</option>
+      <option value="Lainnya">Lainnya</option>
     </select>
   </label>
-  <label>Pesan<textarea name="pesan" rows="5" required minlength="5" maxlength="2000" placeholder="Tulis pertanyaan atau ceritamu di sini"></textarea></label>
+
+  <!-- Kolom tambahan khusus rehabilitasi. Perhatikan: kedua input di sini TIDAK punya
+       atribut name, jadi tidak ikut terkirim otomatis. Isinya diambil manual oleh JavaScript
+       lalu digabung ke dalam isi pesan -->
+  <div id="detailRehab" hidden>
+    <p class="rehab-judul">Data Penerima Layanan Rehabilitasi</p>
+    <label>Nama
+      <input type="text" id="namaRehab" maxlength="200" placeholder="Data penerima layanan rehabilitasi">
+    </label>
+    <label>Nomor yang Bisa Dihubungi
+      <input type="tel" id="kontakPelapor" maxlength="40" placeholder="Contoh: 0812xxxxxxxx (HP / WhatsApp)">
+    </label>
+  </div>
+
+  <!-- Isi pesan utama. required = wajib diisi, minlength = minimal 5 huruf, maxlength = maksimal 2000 -->
+  <label>Kronologi/Penjelasan kejadian<textarea name="pesan" rows="5" required minlength="5" maxlength="2000" placeholder="Tulis pertanyaan atau ceritamu di sini"></textarea></label>
+
+  <!-- Persetujuan wajib dicentang sebelum bisa mengirim -->
   <label class="chk"><input type="checkbox" name="setuju" required> Saya setuju data dipakai untuk konsultasi</label>
+
+  <!-- Kolom jebakan untuk robot spam: disembunyikan dari manusia lewat CSS (kelas "hp").
+       Kalau terisi, server menganggap pengirimnya robot dan menolak diam-diam -->
   <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+
   <button type="submit">Kirim konsultasi</button>
+  <!-- Tempat pesan error kalau pengiriman gagal -->
   <p id="err" class="err" role="alert"></p>
 </form>
 
-<hr class="pisah">
-<form id="cek">
-  <label>Sudah pernah konsultasi? Masukkan kode akses tiket
-    <input id="kodeCek" autocomplete="off" placeholder="contoh: dc62-824c-7786-445a">
-  </label>
-  <button type="submit" class="ghost">Cek tiket</button>
-  <p id="errCek" class="err" role="alert"></p>
-</form>
-
-<p class="note">Butuh bantuan segera? Hubungi Halo BNN 184.</p>
+<p class="note">Jangan Ragu!. Kami menjamin kerahasiaan identitas serta perlindungan penuh terhadap pelapor sesuai dengan peraturan perundang-undangan yang berlaku.</p>
 </main>
 <script>
+// ===================================================================
+// 1. PERSIAPAN AWAL
+// ===================================================================
+
+// Singkatan untuk mengambil elemen HTML berdasarkan selektornya. Contoh: $('#err')
 const $ = (s) => document.querySelector(s);
+
+// f = form konsultasi, err = tempat pesan error form konsultasi
 const f = $('#f'), err = $('#err');
+
+// Pola kode tiket yang sah: tepat 16 karakter, hanya huruf a-f dan angka 0-9
 const KODE_RE = /^[a-f0-9]{16}$/;
 
-// tiket terakhir di perangkat ini (hanya ditampilkan kalau tiketnya masih ada)
+// ===================================================================
+// 2. KOLOM DATA PENERIMA REHABILITASI (muncul sesuai kategori)
+// ===================================================================
+
+// tampilkan kolom data penerima rehabilitasi saat memilih Informasi layanan rehabilitasi
+const katSelect = $('#kategoriSelect');
+const detailRehab = $('#detailRehab');
+const namaRehab = $('#namaRehab');
+const kontakPelapor = $('#kontakPelapor');
+
+// Kotak disembunyikan kecuali kategori yang dipilih adalah "Informasi layanan rehabilitasi"
+const perbaruiDetailRehab = () => {
+  detailRehab.hidden = katSelect.value !== 'Informasi layanan rehabilitasi';
+};
+katSelect.addEventListener('change', perbaruiDetailRehab);  // jalan setiap kategori diganti
+perbaruiDetailRehab();                                      // jalan sekali saat halaman dibuka
+
+// ===================================================================
+// 3. TIKET TERSIMPAN DI PERANGKAT INI (dibuka otomatis)
+// ===================================================================
+
+// Ambil kode tiket yang diingat browser ini (disimpan otomatis oleh halaman tiket)
+let tersimpan = '';
+try { tersimpan = (localStorage.getItem('tiketTerakhir') || '').toLowerCase().replace(/[^a-f0-9]/g, ''); } catch {}
+const adaTersimpan = KODE_RE.test(tersimpan);
+
+// "?baru=1" di alamat berarti pengguna sengaja ingin membuat konsultasi baru
+const mauBaru = new URLSearchParams(location.search).has('baru');
+
+// Sembunyikan kotak form sebentar selagi mengecek, supaya form tidak sempat berkedip
+// sebelum pengguna dialihkan ke tiketnya
+const kotakUtama = document.querySelector('main');
+let dialihkan = false;
+const tampilkanForm = () => { kotakUtama.style.visibility = ''; };
+if (adaTersimpan && !mauBaru) {
+  kotakUtama.style.visibility = 'hidden';
+  setTimeout(() => { if (!dialihkan) tampilkanForm(); }, 4000);  // jaga-jaga kalau server lambat
+}
+
 (async () => {
   try {
-    const lama = localStorage.getItem('tiketTerakhir') || '';
-    if (!KODE_RE.test(lama)) return;
-    const r = await fetch('api.php?r=tiket&id=' + lama);
-    if (!r.ok) { localStorage.removeItem('tiketTerakhir'); return; }
-    $('#linkLama').href = 'tiket.html?id=' + lama;
+    if (!adaTersimpan) return;
+    // Tanya server apakah tiketnya masih ada
+    const r = await fetch('api.php?r=tiket&id=' + tersimpan);
+    if (!r.ok) { localStorage.removeItem('tiketTerakhir'); return; }   // sudah tidak ada: lupakan
+    const t = await r.json();
+
+    // Percakapan belum selesai dan pengguna tidak minta konsultasi baru: langsung buka tiketnya
+    if (t.status !== 'selesai' && !mauBaru) {
+      dialihkan = true;
+      location.replace('tiket.html?id=' + tersimpan);
+      return;
+    }
+    // Selain itu (sudah selesai, atau pengguna memilih konsultasi baru):
+    // tampilkan form seperti biasa, dengan kotak "Lihat tiket saya" di atasnya
+    $('#linkLama').href = 'tiket.html?id=' + tersimpan;
     $('#lama').hidden = false;
-  } catch {}
+  } catch {
+    // Tidak bisa menghubungi server: biarkan form tampil seperti biasa
+  } finally {
+    if (!dialihkan) tampilkanForm();
+  }
 })();
+
+// Tombol "Hapus dari perangkat ini": melupakan tiket terakhir dan menyembunyikan kotak
 $('#lupa').onclick = () => {
   try { localStorage.removeItem('tiketTerakhir'); } catch {}
   $('#lama').hidden = true;
 };
 
+// ===================================================================
+// 4. MENGIRIM KONSULTASI
+// ===================================================================
+
 f.onsubmit = async (e) => {
-  e.preventDefault(); err.textContent = '';
+  e.preventDefault(); err.textContent = '';   // cegah halaman dimuat ulang, hapus error lama
+
+  // Kumpulkan semua isian yang punya atribut name (alamat, kategori, pesan, setuju, website)
   const d = Object.fromEntries(new FormData(f)); d.setuju = f.setuju.checked;
+
+  // Susun keterangan tambahan (alamat, nama penerima rehab, nomor kontak)
+  const tambahan = [];
+  if (d.alamat && d.alamat.trim()) {
+    tambahan.push('Alamat Kejadian: ' + d.alamat.trim());
+  }
+  if (katSelect.value === 'Informasi layanan rehabilitasi') {
+    if (namaRehab.value.trim()) tambahan.push('Nama Penerima Rehab: ' + namaRehab.value.trim());
+    if (kontakPelapor.value.trim()) tambahan.push('No. Kontak: ' + kontakPelapor.value.trim());
+  }
+
+  // Gabungkan keterangan tambahan ke bagian paling awal isi pesan
+  if (tambahan.length) {
+    d.pesan = tambahan.join('\n') + '\n\n' + (d.pesan || '');
+  }
+  delete d.alamat;   // alamat sudah masuk ke pesan, tidak perlu dikirim sebagai kolom terpisah
+
   try {
+    // Kirim ke server (api.php, bagian "konsultasi") dalam format JSON
     const r = await fetch('api.php?r=konsultasi', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
     const j = await r.json().catch(() => ({}));
+    // Server menolak: tampilkan alasannya
     if (!r.ok) { err.textContent = j.error || 'Gagal mengirim. Coba lagi.'; return; }
+    // Berhasil: ingat tiket ini di perangkat, lalu pindah ke halaman tiket
     try { localStorage.setItem('tiketTerakhir', j.id); } catch {}
     location.href = 'tiket.html?id=' + j.id;
   } catch { err.textContent = 'Tidak bisa terhubung. Periksa koneksi internetmu.'; }
-};
-
-$('#cek').onsubmit = (e) => {
-  e.preventDefault();
-  const kode = $('#kodeCek').value.toLowerCase().replace(/[\s-]/g, '');
-  if (!KODE_RE.test(kode)) {
-    $('#errCek').textContent = 'Kode akses terdiri dari 16 huruf dan angka. Periksa lagi, lalu coba kembali.';
-    return;
-  }
-  location.href = 'tiket.html?id=' + kode;
 };
 </script></body></html>

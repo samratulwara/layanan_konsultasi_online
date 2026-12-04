@@ -6,4 +6,5 @@ return [
     'admin_user'       => 'petugas',
     'admin_pass'       => 'layanankonsultasionline',   // WAJIB diisi dengan password yang panjang
     'base_url'         => 'http://localhost/layanan_konsultasi_online', // alamat web ini
+
 ];

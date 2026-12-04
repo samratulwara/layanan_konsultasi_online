@@ -18,9 +18,20 @@ case 'konsultasi':
     $nama = clean($b['nama'] ?? '', 60) ?: 'Anonim';
     $kat = clean($b['kategori'] ?? '', 80) ?: 'Lainnya';
     $id = bin2hex(random_bytes(8));
-    db_update(function (&$d) use ($id, $nama, $kat, $pesan) {
-        $d[$id] = ['id' => $id, 'nama' => $nama, 'kategori' => $kat, 'status' => 'baru', 'dibuat' => now(),
-            'messages' => [['dari' => 'klien', 'teks' => $pesan, 'waktu' => now()]]];
+    $waktu = now();
+    $balasanOtomatis = 'Terima kasih sudah menghubungi kami. Konsultasimu telah diterima dan akan segera ditindaklanjuti oleh petugas.';
+    db_update(function (&$d) use ($id, $nama, $kat, $pesan, $waktu, $balasanOtomatis) {
+        $d[$id] = [
+            'id' => $id,
+            'nama' => $nama,
+            'kategori' => $kat,
+            'status' => 'baru',
+            'dibuat' => $waktu,
+            'messages' => [
+                ['dari' => 'klien', 'teks' => $pesan, 'waktu' => $waktu],
+                ['dari' => 'petugas', 'teks' => $balasanOtomatis, 'waktu' => $waktu],
+            ],
+        ];
     });
     notify('Konsultasi baru #' . kode($id) . "\nBuka panel: " . $C['base_url'] . '/admin.php#' . $id);
     out(['id' => $id]);

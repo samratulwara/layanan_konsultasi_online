@@ -126,5 +126,224 @@
                 "waktu": "2026-12-03T04:19:53Z"
             }
         ]
+    },
+    "093f5a37026d3d7e": {
+        "id": "093f5a37026d3d7e",
+        "nama": "rzka",
+        "kategori": "Informasi layanan rehabilitasi",
+        "status": "selesai",
+        "dibuat": "2026-12-03T07:18:55Z",
+        "messages": [
+            {
+                "dari": "klien",
+                "teks": "tahapan rehabnya gimana",
+                "waktu": "2026-12-03T07:18:55Z"
+            },
+            {
+                "dari": "petugas",
+                "teks": "hhhh",
+                "waktu": "2026-12-03T07:20:24Z"
+            }
+        ]
+    },
+    "f044130bc424dced": {
+        "id": "f044130bc424dced",
+        "nama": "huda",
+        "kategori": "Informasi layanan rehabilitasi",
+        "status": "selesai",
+        "dibuat": "2026-12-04T01:28:34Z",
+        "messages": [
+            {
+                "dari": "klien",
+                "teks": "gimana si prosedur rehab, karna keluarga saya terdedikasi menggunakan narkoba",
+                "waktu": "2026-12-04T01:28:34Z"
+            },
+            {
+                "dari": "petugas",
+                "teks": "untuk prosedurnya, keluarga bisa membawa korban langsung dengan sukarela ke kantor bnnk pidie",
+                "waktu": "2026-12-04T01:30:19Z"
+            }
+        ]
+    },
+    "ff6551d2ae4e86bc": {
+        "id": "ff6551d2ae4e86bc",
+        "nama": "mila",
+        "kategori": "Pengguna narkoba",
+        "status": "selesai",
+        "dibuat": "2026-12-04T02:58:38Z",
+        "messages": [
+            {
+                "dari": "klien",
+                "teks": "dikampung mila ada orang yang menggunakan narkoba",
+                "waktu": "2026-12-04T02:58:38Z"
+            },
+            {
+                "dari": "petugas",
+                "teks": "boleh minta alamat yang lebih detailnya kk",
+                "waktu": "2026-12-04T02:59:40Z"
+            }
+        ]
+    },
+    "47809076ac855b4c": {
+        "id": "47809076ac855b4c",
+        "nama": "intan",
+        "kategori": "Pengguna narkoba",
+        "status": "dibalas",
+        "dibuat": "2026-12-04T03:09:12Z",
+        "messages": [
+            {
+                "dari": "klien",
+                "teks": "ada yang menggunaka narkoba di kampung saya",
+                "waktu": "2026-12-04T03:09:12Z"
+            },
+            {
+                "dari": "petugas",
+                "teks": "boleh minta alamat lengkapnya kk?",
+                "waktu": "2026-12-04T03:09:49Z"
+            }
+        ]
+    },
+    "d3c7b3d9732c0886": {
+        "id": "d3c7b3d9732c0886",
+        "nama": "Anonim",
+        "kategori": "Informasi layanan rehabilitasi",
+        "status": "baru",
+        "dibuat": "2026-12-04T03:34:16Z",
+        "messages": [
+            {
+                "dari": "klien",
+                "teks": "Alamat Pelapor: huda\nNo. Kontak: 082216830301\n\nada anak sepupu yang menyalahgunakan narkoba, bagaimana konsultasi rehabnya",
+                "waktu": "2026-12-04T03:34:16Z"
+            }
+        ]
+    },
+    "78683805e9962b34": {
+        "id": "78683805e9962b34",
+        "nama": "Anonim",
+        "kategori": "Informasi layanan rehabilitasi",
+        "status": "baru",
+        "dibuat": "2026-12-04T04:08:42Z",
+        "messages": [
+            {
+                "dari": "klien",
+                "teks": "Alamat Kejadian: grong-grong\nNama Penerima Rehab: rara\nNo. Kontak: 082325083731\n\nkeluarga mau rehab",
+                "waktu": "2026-12-04T04:08:42Z"
+            },
+            {
+                "dari": "petugas",
+                "teks": "boleh bgt kk",
+                "waktu": "2026-12-04T04:09:43Z"
+            },
+            {
+                "dari": "petugas",
+                "teks": "ok kk",
+                "waktu": "2026-12-04T04:22:20Z"
+            },
+            {
+                "dari": "klien",
+                "teks": "ok kk",
+                "waktu": "2026-12-04T04:26:27Z"
+            }
+        ]
+    },
+    "87c57d663609c117": {
+        "id": "87c57d663609c117",
+        "nama": "Anonim",
+        "kategori": "Informasi layanan rehabilitasi",
+        "status": "baru",
+        "dibuat": "2026-12-04T04:27:34Z",
+        "messages": [
+            {
+                "dari": "klien",
+                "teks": "Alamat Kejadian: mila\nNama Penerima Rehab: jahira\nNo. Kontak: 123456789101\n\nhihuu",
+                "waktu": "2026-12-04T04:27:34Z"
+            },
+            {
+                "dari": "petugas",
+                "teks": "bisa bgt kk",
+                "waktu": "2026-12-04T04:28:07Z"
+            },
+            {
+                "dari": "klien",
+                "teks": "blabla",
+                "waktu": "2026-12-04T04:28:22Z"
+            }
+        ]
+    },
+    "754b9583125ea7b7": {
+        "id": "754b9583125ea7b7",
+        "nama": "Anonim",
+        "kategori": "Informasi layanan rehabilitasi",
+        "status": "baru",
+        "dibuat": "2026-12-04T04:32:45Z",
+        "messages": [
+            {
+                "dari": "klien",
+                "teks": "Alamat Kejadian: mila\nNama Penerima Rehab: jahira\nNo. Kontak: 082216830301\n\nhihuu",
+                "waktu": "2026-12-04T04:32:45Z"
+            }
+        ]
+    },
+    "cd5b91968150b1c3": {
+        "id": "cd5b91968150b1c3",
+        "nama": "Anonim",
+        "kategori": "Informasi layanan rehabilitasi",
+        "status": "baru",
+        "dibuat": "2026-12-04T06:42:58Z",
+        "messages": [
+            {
+                "dari": "klien",
+                "teks": "Alamat Kejadian: garut\nNama Penerima Rehab: rzka\nNo. Kontak: 781818818188\n\nblablabla",
+                "waktu": "2026-12-04T06:42:58Z"
+            },
+            {
+                "dari": "petugas",
+                "teks": "yyyy",
+                "waktu": "2026-12-04T06:45:05Z"
+            },
+            {
+                "dari": "klien",
+                "teks": "hmmmm",
+                "waktu": "2026-12-04T06:45:40Z"
+            }
+        ]
+    },
+    "07c20be164b9e4cc": {
+        "id": "07c20be164b9e4cc",
+        "nama": "Anonim",
+        "kategori": "Informasi layanan rehabilitasi",
+        "status": "selesai",
+        "dibuat": "2026-12-04T06:53:26Z",
+        "messages": [
+            {
+                "dari": "klien",
+                "teks": "Alamat Kejadian: garut\nNama Penerima Rehab: rzka\nNo. Kontak: 781818818188\n\nblabla bla",
+                "waktu": "2026-12-04T06:53:26Z"
+            },
+            {
+                "dari": "petugas",
+                "teks": "y",
+                "waktu": "2026-12-04T06:54:19Z"
+            }
+        ]
+    },
+    "6ea62232c6d23cfd": {
+        "id": "6ea62232c6d23cfd",
+        "nama": "Anonim",
+        "kategori": "Informasi layanan rehabilitasi",
+        "status": "baru",
+        "dibuat": "2026-12-04T07:03:37Z",
+        "messages": [
+            {
+                "dari": "klien",
+                "teks": "Alamat Kejadian: grong-grong\nNama Penerima Rehab: lala\nNo. Kontak: 876598762345\n\nasdfghj",
+                "waktu": "2026-12-04T07:03:37Z"
+            },
+            {
+                "dari": "petugas",
+                "teks": "Terima kasih sudah menghubungi kami. Konsultasimu telah diterima dan akan segera ditindaklanjuti oleh petugas.",
+                "waktu": "2026-12-04T07:03:37Z"
+            }
+        ]
     }
 }
